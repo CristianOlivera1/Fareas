@@ -358,7 +358,7 @@ export class RoomBuildingMap {
 
   private metrics(room: Room): { width: number; fontSize: number } {
     const fontSize =
-      room.code.length <= 3 ? 21 : room.code.length <= 4 ? 18 : room.code.length <= 6 ? 15 : 13;
+      room.code.length <= 3 ? 26 : room.code.length <= 4 ? 22 : room.code.length <= 6 ? 18 : 16;
 
     return { fontSize, width: Math.max(64, room.code.length * fontSize * 0.6 + 26) };
   }
