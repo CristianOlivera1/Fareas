@@ -26,11 +26,14 @@ export class CameraWebrtc {
     this.stop();
     if (!this.supported) return false;
     this.lost.set(false);
+    video.muted = true;
+    video.playsInline = true;
     const peer = new RTCPeerConnection({ iceServers: [] });
     this.peer = peer;
     peer.addTransceiver('video', { direction: 'recvonly' });
     peer.ontrack = (event) => {
       video.srcObject = event.streams[0] ?? new MediaStream([event.track]);
+      void video.play().catch(() => undefined);
     };
     peer.onconnectionstatechange = () => this.watch(peer);
     try {
