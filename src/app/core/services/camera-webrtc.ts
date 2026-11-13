@@ -11,6 +11,7 @@ interface SessionDescription {
 
 const ICE_GATHER_TIMEOUT_MS = 2000;
 const DISCONNECT_GRACE_MS = 4000;
+const FIRST_FRAME_TIMEOUT_MS = 5000;
 
 @Injectable()
 export class CameraWebrtc {
@@ -46,7 +47,8 @@ export class CameraWebrtc {
       if (this.peer !== peer) return false;
       await peer.setRemoteDescription({ type: 'answer', sdp: answer.sdp });
       await video.play().catch(() => undefined);
-      return true;
+      if (!(await this.framesArrived(video))) return this.fail(peer);
+      return this.peer === peer;
     } catch {
       return this.fail(peer);
     }
@@ -78,6 +80,20 @@ export class CameraWebrtc {
     } else if (peer.connectionState === 'disconnected') {
       this.graceTimer = setTimeout(() => this.lost.set(true), DISCONNECT_GRACE_MS);
     }
+  }
+
+  private framesArrived(video: HTMLVideoElement): Promise<boolean> {
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const finish = (arrived: boolean) => {
+        video.removeEventListener('loadeddata', onData);
+        clearTimeout(timer);
+        resolve(arrived);
+      };
+      const onData = () => finish(true);
+      const timer = setTimeout(() => finish(false), FIRST_FRAME_TIMEOUT_MS);
+      video.addEventListener('loadeddata', onData);
+    });
   }
 
   private iceGathered(peer: RTCPeerConnection): Promise<void> {

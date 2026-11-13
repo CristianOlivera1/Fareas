@@ -106,6 +106,7 @@ export class ActivityFeed {
   >({});
   private readonly roomCodes = signal<Record<number, string>>({});
   private readonly requested = new Set<number>();
+  private videoAttempt = 0;
 
   readonly cameraRooms = signal<Record<number, string>>({});
   readonly camerasLoaded = signal(false);
@@ -222,8 +223,9 @@ export class ActivityFeed {
     }
     if (!video) return;
     this.mode.set('connecting');
+    const attempt = ++this.videoAttempt;
     void this.webrtc.start(video, room).then((connected) => {
-      if (this.roomId() === room) this.mode.set(connected ? 'webrtc' : 'mjpeg');
+      if (attempt === this.videoAttempt) this.mode.set(connected ? 'webrtc' : 'mjpeg');
     });
   }
 
