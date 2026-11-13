@@ -10,7 +10,7 @@ from sqlmodel import select
 
 from app.ai.runtime import vision_pipeline
 from app.database import SessionLocal
-from app.services import errors
+from app.services import errors, go2rtc
 from app.services.attendance_engine import (
     _naive_peru,
     ahora_peru,
@@ -34,7 +34,7 @@ _stop = asyncio.Event()
 _ultimo: dict[int, dict] = {}
 _ultimo_mono: dict[int, float] = {}
 _reintentar_desde: dict[int, float] = {}
-_BACKOFF_CAIDA = 60.0
+_BACKOFF_CAIDA = 15.0
 _fuentes: dict[int, object] = {}
 _fallos: dict[int, int] = {}
 
@@ -141,7 +141,8 @@ async def _procesar_aula(pipe, room_id: int) -> None:
         if src is None:
             if time.monotonic() < _reintentar_desde.get(room_id, 0.0):
                 return
-            src = await _abrir_fuente(room_id, cam.rtsp_url)
+            fuente = await go2rtc.fuente_para_deteccion(room_id, cam.rtsp_url)
+            src = await _abrir_fuente(room_id, fuente)
             if src is None:
                 _reintentar_desde[room_id] = time.monotonic() + _BACKOFF_CAIDA
                 await _set_camera_state(db, cam, False)
