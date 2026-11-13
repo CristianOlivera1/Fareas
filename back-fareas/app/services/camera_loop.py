@@ -34,6 +34,20 @@ _stop = asyncio.Event()
 _ultimo: dict[int, dict] = {}
 _ultimo_mono: dict[int, float] = {}
 _reintentar_desde: dict[int, float] = {}
+_ultimo_envio: dict[int, tuple[str, int | None, float]] = {}
+_REPETIR_VEREDICTO_S = 10.0
+
+
+def _debe_enviar(room_id: int, verdict: str, student_id: int | None) -> bool:
+    if verdict == "sin_rostro":
+        return False
+    ahora = time.monotonic()
+    previo = _ultimo_envio.get(room_id)
+    if previo and previo[0] == verdict and previo[1] == student_id and ahora - previo[2] < _REPETIR_VEREDICTO_S:
+        _ultimo_envio[room_id] = (verdict, student_id, ahora)
+        return False
+    _ultimo_envio[room_id] = (verdict, student_id, ahora)
+    return True
 _BACKOFF_CAIDA = 15.0
 _fuentes: dict[int, object] = {}
 _fallos: dict[int, int] = {}
@@ -251,7 +265,7 @@ async def _procesar_aula(pipe, room_id: int) -> None:
             )
         ).first()
         device_key = (nodo[0] if isinstance(nodo, tuple) else nodo) if nodo else None
-        if device_key:
+        if device_key and _debe_enviar(room_id, resultado.verdict, resultado.student_id):
             from app.routers.ws_devices import enviar_veredicto
 
             enviado = await enviar_veredicto(device_key, resultado.as_ws_command())

@@ -52,7 +52,7 @@ const CICLOS = Array.from({ length: 12 }, (_, i) => ({ label: `${i + 1}`, value:
   imports: [
     FormsModule, ReactiveFormsModule, PageHeader, UiButton, UiInput, UiAlert, DataTable,
     DataTableCellDirective, DialogModule, InputTextModule, SelectModule, ToggleSwitchModule,
-    StudentsImportDialog, Avatar,
+    StudentsImportDialog
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './students.html',
