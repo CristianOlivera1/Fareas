@@ -10,7 +10,8 @@
     <iconify-icon icon="material-symbols:pending-actions-outline" width="20"></iconify-icon>
     <span class="flex-1">
       <strong>{{ sessionsToReview() }}</strong>
-      {{ sessionsToReview() === 1 ? 'sesión cerrada sin marcas necesita' : 'sesiones cerradas sin marcas necesitan' }} revisión.
+      {{ sessionsToReview() === 1 ? 'sesión cerrada sin marcas necesita' : 'sesiones cerradas sin marcas necesitan' }}
+      revisión.
     </span>
     <span class="font-medium">Revisar</span>
   </a>
@@ -22,7 +23,8 @@
     <iconify-icon icon="material-symbols:group-off-outline" width="20"></iconify-icon>
     <span class="flex-1">
       <strong>{{ fullCourses() }}</strong>
-      {{ fullCourses() === 1 ? 'curso tiene todos sus grupos llenos' : 'cursos tienen todos sus grupos llenos' }}: crea un grupo nuevo para que puedan matricularse más alumnos.
+      {{ fullCourses() === 1 ? 'curso tiene todos sus grupos llenos' : 'cursos tienen todos sus grupos llenos' }}: crea
+      un grupo nuevo para que puedan matricularse más alumnos.
     </span>
     <span class="font-medium">Ver cursos</span>
   </a>
@@ -41,7 +43,7 @@
     }
     }
   </div>
-  <div class="grid gap-4 xl:grid-cols-3">
+   <div class="grid gap-4 xl:grid-cols-3">
     <app-activity-feed class="min-w-0 xl:col-span-1" />
 
     <app-student-list class="min-w-0 xl:col-span-2" />
