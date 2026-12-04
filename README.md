@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/fareas_assets/core.jpg" alt="Fareas attendance dashboard preview" width="100%">
+  <img width="60%" src="docs/fareas_assets/core.jpg" alt="Fareas attendance dashboard preview" width="100%">
 
   <h1>Fareas</h1>
   <p><strong>Face-recognition attendance for university classrooms.</strong></p>
