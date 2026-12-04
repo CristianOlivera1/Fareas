@@ -38,7 +38,6 @@
         class="flex w-full items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:bg-gray-50"
         [class.border-blue-500]="selected()?.id === person.id" [class.bg-blue-50]="selected()?.id === person.id"
         (click)="select(person)">
-        <app-avatar [name]="person.full_name" [src]="person.avatar_url ?? null" size="sm" />
         <span class="min-w-0 flex-1">
           <span class="block truncate text-sm font-medium text-gray-900">{{ person.full_name }}</span>
           <span class="block truncate text-xs text-gray-500">

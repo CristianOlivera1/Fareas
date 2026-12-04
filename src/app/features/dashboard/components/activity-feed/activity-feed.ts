@@ -32,6 +32,8 @@ interface VerdictStyle {
 
 type DisplayVerdict = Exclude<VerdictKind, 'sin_rostro'>;
 
+const NO_FACE_CLEAR_MS = 8000;
+
 const VERDICT_STYLES: Record<DisplayVerdict, VerdictStyle> = {
   asistio: {
     label: 'Asistió',
@@ -106,6 +108,8 @@ export class ActivityFeed {
   >({});
   private readonly roomCodes = signal<Record<number, string>>({});
   private readonly requested = new Set<number>();
+  private videoAttempt = 0;
+  private clearTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly cameraRooms = signal<Record<number, string>>({});
   readonly camerasLoaded = signal(false);
@@ -155,6 +159,7 @@ export class ActivityFeed {
     destroyRef.onDestroy(() => {
       this.live.close();
       this.webrtc.stop();
+      this.cancelClear();
     });
 
     forkJoin({
@@ -205,10 +210,28 @@ export class ActivityFeed {
 
     effect(() => {
       const verdict = this.live.latest();
-      if (!verdict || verdict.verdict === 'sin_rostro') return;
+      if (!verdict) return;
+      if (verdict.verdict === 'sin_rostro') {
+        untracked(() => this.scheduleClear());
+        return;
+      }
+      untracked(() => this.cancelClear());
       this.lastVerdict.set(verdict);
       untracked(() => this.resolveName(verdict.student_id));
     });
+  }
+
+  private scheduleClear(): void {
+    if (this.clearTimer || this.lastVerdict() === null) return;
+    this.clearTimer = setTimeout(() => {
+      this.clearTimer = null;
+      this.lastVerdict.set(null);
+    }, NO_FACE_CLEAR_MS);
+  }
+
+  private cancelClear(): void {
+    if (this.clearTimer) clearTimeout(this.clearTimer);
+    this.clearTimer = null;
   }
 
   private startVideo(room: number | null, video: HTMLVideoElement | undefined): void {
@@ -222,8 +245,9 @@ export class ActivityFeed {
     }
     if (!video) return;
     this.mode.set('connecting');
+    const attempt = ++this.videoAttempt;
     void this.webrtc.start(video, room).then((connected) => {
-      if (this.roomId() === room) this.mode.set(connected ? 'webrtc' : 'mjpeg');
+      if (attempt === this.videoAttempt) this.mode.set(connected ? 'webrtc' : 'mjpeg');
     });
   }
 

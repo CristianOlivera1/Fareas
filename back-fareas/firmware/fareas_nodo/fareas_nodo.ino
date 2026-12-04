@@ -6,7 +6,7 @@
 const char* WIFI_SSID = "OLIVERA";
 const char* WIFI_PASS = "olivera#123";
 
-const char* SERVER_HOST = "192.168.1.6";
+const char* SERVER_HOST = "192.168.1.5";
 const uint16_t SERVER_PORT = 8000;
 const char* DEVICE_TOKEN = "63aab9309d64c79c340e90632c3ef1999cde1dbd89aecebcbbc3fb55d2826885";
 const char* DEVICE_ID = "esp32-lab104";

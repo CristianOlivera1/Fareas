@@ -10,7 +10,7 @@ from sqlmodel import select
 
 from app.ai.runtime import vision_pipeline
 from app.database import SessionLocal
-from app.services import errors
+from app.services import errors, go2rtc
 from app.services.attendance_engine import (
     _naive_peru,
     ahora_peru,
@@ -34,7 +34,21 @@ _stop = asyncio.Event()
 _ultimo: dict[int, dict] = {}
 _ultimo_mono: dict[int, float] = {}
 _reintentar_desde: dict[int, float] = {}
-_BACKOFF_CAIDA = 60.0
+_ultimo_envio: dict[int, tuple[str, int | None, float]] = {}
+_REPETIR_VEREDICTO_S = 10.0
+
+
+def _debe_enviar(room_id: int, verdict: str, student_id: int | None) -> bool:
+    if verdict == "sin_rostro":
+        return False
+    ahora = time.monotonic()
+    previo = _ultimo_envio.get(room_id)
+    if previo and previo[0] == verdict and previo[1] == student_id and ahora - previo[2] < _REPETIR_VEREDICTO_S:
+        _ultimo_envio[room_id] = (verdict, student_id, ahora)
+        return False
+    _ultimo_envio[room_id] = (verdict, student_id, ahora)
+    return True
+_BACKOFF_CAIDA = 15.0
 _fuentes: dict[int, object] = {}
 _fallos: dict[int, int] = {}
 
@@ -141,7 +155,8 @@ async def _procesar_aula(pipe, room_id: int) -> None:
         if src is None:
             if time.monotonic() < _reintentar_desde.get(room_id, 0.0):
                 return
-            src = await _abrir_fuente(room_id, cam.rtsp_url)
+            fuente = await go2rtc.fuente_para_deteccion(room_id, cam.rtsp_url)
+            src = await _abrir_fuente(room_id, fuente)
             if src is None:
                 _reintentar_desde[room_id] = time.monotonic() + _BACKOFF_CAIDA
                 await _set_camera_state(db, cam, False)
@@ -250,7 +265,7 @@ async def _procesar_aula(pipe, room_id: int) -> None:
             )
         ).first()
         device_key = (nodo[0] if isinstance(nodo, tuple) else nodo) if nodo else None
-        if device_key:
+        if device_key and _debe_enviar(room_id, resultado.verdict, resultado.student_id):
             from app.routers.ws_devices import enviar_veredicto
 
             enviado = await enviar_veredicto(device_key, resultado.as_ws_command())
